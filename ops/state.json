@@ -2,9 +2,9 @@
   "schema_version": 1,
   "project_key": "pickpack-1291",
   "as_of_vn": "2026-12-12",
-  "phase": "OFFICE_WEB_V0124_LAUNCHER_LAB_CODE_IMPLEMENTED_CI_PENDING_DRAFT_PR",
-  "application_code": "WEB_V0124_LAUNCHER_SIMULATOR_LAN_MT90_PROBE_IMPLEMENTED",
-  "technical_ci": "PENDING_V0124_CI",
+  "phase": "OFFICE_WEB_V0124_LAUNCHER_LAB_CODE_READY_CI_PASS_DRAFT_PR",
+  "application_code": "WEB_V0124_LAUNCHER_SIMULATOR_LAN_MT90_PROBE_CODE_READY",
+  "technical_ci": "CI_PASS_ACTIONS_48940264548_SOURCE_5d62be2d52b99665d5e66ebd940e95f4d3af941c_WEB_NODE_LAN_CHROMIUM_CDN_ANDROID_DEBUG_SIGNING",
   "production_release": "NOT_AUTHORIZED_NOT_DEPLOYED",
   "field_acceptance": "NOT_TESTED",
   "owner_business_acceptance": "V0124_OWNER_REVIEW_PENDING",
@@ -28,9 +28,8 @@
     "realtime": true
   },
   "pending": [
-    "CI Web and independent Android debug APK",
-    "Owner test Web simulator; physical MT90 serial/permissions/LAN test",
-    "Production backend Auth/RBAC/realtime and provider setup not approved"
+    "Owner review Web v0.12.4 simulator and local LAN lab with physical MT90; validate serial source and return ACK",
+    "Production Auth/RBAC/realtime, provider changes and distribution of actual Launcher require separate approval; PR #2 Draft/unmerged"
   ],
   "latest_checkpoint": "PP-20261212-052",
   "ui_prototype": {
@@ -146,8 +145,8 @@
     "asset_excel": "FIVE_COLUMN_TEMPLATE_APPEND_ONLY_VALIDATE_FULL_SERIAL_ONLY_IGNORE_SUFFIX_DUPLICATES_ATOMIC_CONFIRM",
     "shift_breakdown": "REMOVED_SCAN_DASHBOARD;TABLE_FILTERS_KEEP_SHIFT_POSITION_SUPPLIER",
     "picker_pda": "DERIVED_OPEN_LOAN_BY_STAFF_ID_FROM_CCDC_PDA_NO_DUPLICATED_STATE",
-    "ci": "PASS source_sha=1086a19b88febde1b65116efdcd9c4ef64aabe7f run=45287372445; JS+static+Chromium+hosted+public-CDN-HTTP+Chromium",
-    "code_status": "CI_PENDING",
+    "ci": "PASS source_sha=5d62be2d52b99665d5e66ebd940e95f4d3af941c run=48940264548; JS+static+Chromium+hosted+Node4+Launcher cross-tab+public CDN HTTP/browser",
+    "code_status": "CODE_READY",
     "release_status": "NOT_APPROVED_NO_PRODUCTION",
     "pda_serial_identity": "FULL_SERIAL_UNIQUE_CASE_INSENSITIVE_TRIM_ALL_CCDC;LAST_5_SUFFIX_MAY_DUPLICATE",
     "table_width": "AUTO_CONTENT_SIZED_CONSISTENT_PADDING_SCROLL_OVERFLOW",
@@ -159,22 +158,32 @@
     "theme_accents": "SEVEN_ACCENTS_LIGHT_DARK_AUTO_ONE_PERSISTED_CHOICE",
     "ui_copy": "PRODUCT_BUSINESS_LANGUAGE_REMOVE_OWNER_AI_DEMO_INSTRUCTION",
     "table_columns": "EXCEPT_PEOPLE_PRIORITIZE_DATE_SHIFT_EMPLOYEE_CODE_NAME_SUPPLIER_WHEN_FIELDS_EXIST;MINUTES_DATE_FIRST;ASSETS_CREATED_AT_FIRST",
-    "pda_launcher": "MOCK_SAME_ORIGIN_FULL_SERIAL_EMPLOYEE_CLAIM_RETURN_ACK_OFFLINE;LAN_RAM_TEST_PROBE_SEPARATE"
+    "pda_launcher": "MOCK_SAME_ORIGIN_FULL_SERIAL_EMPLOYEE_CLAIM_RETURN_ACK_OFFLINE;LAN_RAM_TEST_PROBE_SEPARATE",
+    "mt90_lab": {
+      "version": "0.1.0-test",
+      "package": "vn.supra.pickpack.probe",
+      "apk_build": "PASS",
+      "signature": "APK_V2_PASS",
+      "artifact_id": 16602081730,
+      "artifact_url": "https://github.com/tamnv2/pickpack/actions/runs/48940264548/artifacts/16602081730",
+      "scope": "LAN_PRIVATE_RAM_SYNTHETIC_TEST_MNV_ONLY_NO_HOME_NO_GUARD",
+      "field": "NOT_TESTED"
+    }
   },
   "test_preview": {
-    "status": "VERIFIED_PASS_20261124_ACTIONS_45287372445_HTTP_CHROMIUM",
+    "status": "VERIFIED_PASS_20261212_ACTIONS_48940264548_HTTP_CHROMIUM",
     "hosting": "IMMUTABLE_THIRD_PARTY_STATIC_CDN",
-    "url": "https://rawcdn.githack.com/tamnv2/pickpack/1086a19b88febde1b65116efdcd9c4ef64aabe7f/prototype/index.html",
-    "verified_commit": "1086a19b88febde1b65116efdcd9c4ef64aabe7f",
-    "verified_run": "45287372445",
+    "url": "https://rawcdn.githack.com/tamnv2/pickpack/5d62be2d52b99665d5e66ebd940e95f4d3af941c/prototype/index.html",
+    "verified_commit": "5d62be2d52b99665d5e66ebd940e95f4d3af941c",
+    "verified_run": "48940264548",
     "public_access": true,
     "credentials": "superadmin/1;admin1/1;admin2/1;dieuphoile/1;dieuphoichan/1_CLIENT_MOCK_ONLY",
     "initial_html_confirmation": "MAY_BE_REQUIRED_BY_CDN",
     "production": false,
     "provider_resources_created": false,
-    "current_access": "CI_HTTP_AND_CHROMIUM_PASS_2026-11-23T23:20:08Z_NOT_UPTIME_GUARANTEE",
-    "current_access_checked_on": "2026-11-24",
+    "current_access": "CI_HTTP_AND_CHROMIUM_PASS_2026-12-12T06:14:54Z_NOT_UPTIME_GUARANTEE",
+    "current_access_checked_on": "2026-12-12",
     "origin_attribution": "PREVIOUS_USER_SCREENSHOT_503_ORIGIN_UNVERIFIED_NEW_CI_CDN_PASS",
-    "last_verified_run": "45287372445"
+    "last_verified_run": "48940264548"
   }
 }
