@@ -14,7 +14,7 @@ import json
 from threading import Thread
 from zipfile import ZipFile, ZIP_DEFLATED
 from openpyxl import load_workbook
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 webroot = Path(__file__).resolve().parents[1] / 'dist'
 assert (webroot / 'index.html').is_file(), 'Run npm run build first'
@@ -324,7 +324,8 @@ try:
         # Enter on an ambiguous suffix cannot create a loan and must preserve both scanned inputs.
         before_loans=blank.evaluate("JSON.parse(localStorage.getItem('pickpack1291_office_records_v094')).pda.length")
         blank.locator('#pda-device-code').press('Enter')
-        assert 'Có 3 PDA khớp' in blank.locator('#pda-scan-ambiguity').inner_text()
+        expect(blank.locator('#pda-scan-ambiguity')).to_be_visible()
+        expect(blank.locator('#pda-scan-ambiguity')).to_contain_text('Có 3 PDA khớp')
         assert blank.locator('#pda-staff-code').input_value()=='98765432'
         assert blank.locator('#pda-device-code').input_value()=='00228'
         assert blank.evaluate("JSON.parse(localStorage.getItem('pickpack1291_office_records_v094')).pda.length")==before_loans
