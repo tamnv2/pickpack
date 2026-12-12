@@ -2,9 +2,9 @@
   "schema_version": 1,
   "project_key": "pickpack-1291",
   "as_of_vn": "2026-12-12",
-  "phase": "OFFICE_WEB_V0125_CONSISTENCY_CODED_CI_PENDING_DRAFT_PR",
-  "application_code": "WEB_V0125_CODED_VERIFICATION_PENDING",
-  "technical_ci": "PENDING_V0125_PREVIOUS_V0124_PASS_48940264548",
+  "phase": "OFFICE_WEB_V0125_CODE_READY_CI_PASS_DRAFT_PR",
+  "application_code": "WEB_V0125_CODE_READY",
+  "technical_ci": "CI_PASS_ACTIONS_48950965833_SOURCE_612b5012d8b2a2edae08a0511d8c985948a4aeeb_WEB_NODE5_LAN_CHROMIUM_CDN_ANDROID_DEBUG_SIGNING",
   "production_release": "NOT_AUTHORIZED_NOT_DEPLOYED",
   "field_acceptance": "NOT_TESTED",
   "owner_business_acceptance": "V0124_WEB_LAUNCHER_OWNER_OBSERVED_OK_V0125_REVIEW_PENDING",
@@ -28,8 +28,8 @@
     "realtime": true
   },
   "pending": [
-    "Verify v0.12.5 code and cross-module browser tests on PR #2; physical MT90 native serial and LAN ACK field test still pending",
-    "Production Auth/RBAC/realtime and actual Launcher require separate approval; PR #2 unmerged"
+    "Owner review Web v0.12.5; physical MT90 native serial and LAN ACK field test remain pending",
+    "Production authoritative Auth/RBAC, device enrollment and atomic realtime backend across machines; actual Launcher release requires separate approval; PR #2 Draft/unmerged"
   ],
   "latest_checkpoint": "PP-20261212-053",
   "ui_prototype": {
@@ -145,8 +145,8 @@
     "asset_excel": "FIVE_COLUMN_TEMPLATE_APPEND_ONLY_VALIDATE_FULL_SERIAL_ONLY_IGNORE_SUFFIX_DUPLICATES_ATOMIC_CONFIRM",
     "shift_breakdown": "REMOVED_SCAN_DASHBOARD;TABLE_FILTERS_KEEP_SHIFT_POSITION_SUPPLIER",
     "picker_pda": "DERIVED_OPEN_LOAN_BY_STAFF_ID_FROM_CCDC_PDA_NO_DUPLICATED_STATE",
-    "ci": "PENDING_V0125",
-    "code_status": "CODED_VERIFICATION_PENDING",
+    "ci": "PASS source_sha=612b5012d8b2a2edae08a0511d8c985948a4aeeb run=48950965833; JS+static+Chromium+hosted+Node5+Launcher cross-tab+CDN HTTP/browser",
+    "code_status": "CODE_READY",
     "release_status": "NOT_APPROVED_NO_PRODUCTION",
     "pda_serial_identity": "FULL_SERIAL_UNIQUE_CASE_INSENSITIVE_TRIM_ALL_CCDC;LAST_5_SUFFIX_MAY_DUPLICATE",
     "table_width": "AUTO_CONTENT_SIZED_CONSISTENT_PADDING_SCROLL_OVERFLOW",
@@ -158,33 +158,34 @@
     "theme_accents": "SEVEN_ACCENTS_LIGHT_DARK_AUTO_ONE_PERSISTED_CHOICE",
     "ui_copy": "PRODUCT_BUSINESS_LANGUAGE_REMOVE_OWNER_AI_DEMO_INSTRUCTION",
     "table_columns": "EXCEPT_PEOPLE_PRIORITIZE_DATE_SHIFT_EMPLOYEE_CODE_NAME_SUPPLIER_WHEN_FIELDS_EXIST;MINUTES_DATE_FIRST;ASSETS_CREATED_AT_FIRST",
-    "pda_launcher": "MOCK_SAME_ORIGIN_FULL_SERIAL_EMPLOYEE_CLAIM_RETURN_ACK_OFFLINE;LAN_RAM_TEST_PROBE_SEPARATE",
+    "pda_launcher": "MOCK_SAME_ORIGIN_FULL_SERIAL_EMPLOYEE_CLAIM_RETURN_ACK_OFFLINE_SHARED_CUSTODY_STATE_SAME_DAY_SHIFT_LINK;LAN_RAM_TEST_PROBE_SEPARATE",
     "mt90_lab": {
       "version": "0.1.0-test",
       "package": "vn.supra.pickpack.probe",
       "apk_build": "PASS",
       "signature": "APK_V2_PASS",
-      "artifact_id": 16602081730,
-      "artifact_url": "https://github.com/tamnv2/pickpack/actions/runs/48940264548/artifacts/16602081730",
+      "artifact_id": 16606522572,
+      "artifact_url": "https://github.com/tamnv2/pickpack/actions/runs/48950965833/artifacts/16606522572",
       "scope": "LAN_PRIVATE_RAM_SYNTHETIC_TEST_MNV_ONLY_NO_HOME_NO_GUARD",
       "field": "NOT_TESTED"
     },
-    "verification_v0124": "PASS 5d62be2d52b99665d5e66ebd940e95f4d3af941c run 48940264548"
+    "verification_v0124": "PASS 5d62be2d52b99665d5e66ebd940e95f4d3af941c run 48940264548",
+    "verification_v0125": "CODE_READY_CI_PASS_PREVIEW_PASS_SOURCE_612b5012d8b2a2edae08a0511d8c985948a4aeeb_RUN_48950965833_8_FILES_400252_BYTES_NODE_5_OF_5_SHARED_PDA_STATUS_SHIFT_LINKAGE_ACK_REPLAY_CHROMIUM_LAN_ANDROID_DEBUG_V2_SIGN"
   },
   "test_preview": {
-    "status": "PREVIOUS_V0124_ONLY_V0125_PENDING",
+    "status": "VERIFIED_PASS_20261212_ACTIONS_48950965833_HTTP_CHROMIUM",
     "hosting": "IMMUTABLE_THIRD_PARTY_STATIC_CDN",
-    "url": "https://rawcdn.githack.com/tamnv2/pickpack/5d62be2d52b99665d5e66ebd940e95f4d3af941c/prototype/index.html",
-    "verified_commit": "5d62be2d52b99665d5e66ebd940e95f4d3af941c",
-    "verified_run": "48940264548",
+    "url": "https://rawcdn.githack.com/tamnv2/pickpack/612b5012d8b2a2edae08a0511d8c985948a4aeeb/prototype/index.html",
+    "verified_commit": "612b5012d8b2a2edae08a0511d8c985948a4aeeb",
+    "verified_run": "48950965833",
     "public_access": true,
     "credentials": "superadmin/1;admin1/1;admin2/1;dieuphoile/1;dieuphoichan/1_CLIENT_MOCK_ONLY",
     "initial_html_confirmation": "MAY_BE_REQUIRED_BY_CDN",
     "production": false,
     "provider_resources_created": false,
-    "current_access": "CI_HTTP_AND_CHROMIUM_PASS_2026-12-12T06:14:54Z_NOT_UPTIME_GUARANTEE",
+    "current_access": "CI_HTTP_AND_CHROMIUM_PASS_2026-12-12T08:15:17Z_NOT_UPTIME_GUARANTEE",
     "current_access_checked_on": "2026-12-12",
     "origin_attribution": "PREVIOUS_USER_SCREENSHOT_503_ORIGIN_UNVERIFIED_NEW_CI_CDN_PASS",
-    "last_verified_run": "48940264548"
+    "last_verified_run": "48950965833"
   }
 }
