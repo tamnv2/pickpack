@@ -2,12 +2,12 @@
   "schema_version": 1,
   "project_key": "pickpack-1291",
   "as_of_vn": "2026-12-12",
-  "phase": "OFFICE_WEB_V0124_LAUNCHER_LAB_CODE_READY_CI_PASS_DRAFT_PR",
-  "application_code": "WEB_V0124_LAUNCHER_SIMULATOR_LAN_MT90_PROBE_CODE_READY",
-  "technical_ci": "CI_PASS_ACTIONS_48940264548_SOURCE_5d62be2d52b99665d5e66ebd940e95f4d3af941c_WEB_NODE_LAN_CHROMIUM_CDN_ANDROID_DEBUG_SIGNING",
+  "phase": "OFFICE_WEB_V0125_CONSISTENCY_CODED_CI_PENDING_DRAFT_PR",
+  "application_code": "WEB_V0125_CODED_VERIFICATION_PENDING",
+  "technical_ci": "PENDING_V0125_PREVIOUS_V0124_PASS_48940264548",
   "production_release": "NOT_AUTHORIZED_NOT_DEPLOYED",
   "field_acceptance": "NOT_TESTED",
-  "owner_business_acceptance": "V0124_OWNER_REVIEW_PENDING",
+  "owner_business_acceptance": "V0124_WEB_LAUNCHER_OWNER_OBSERVED_OK_V0125_REVIEW_PENDING",
   "authorized_default": "CODE_ONLY_STOP_AT_CODE_READY",
   "identity_contract": {
     "firebase_auth": "SHARED_WITH_INVENTORY",
@@ -28,10 +28,10 @@
     "realtime": true
   },
   "pending": [
-    "Owner review Web v0.12.4 simulator and local LAN lab with physical MT90; validate serial source and return ACK",
-    "Production Auth/RBAC/realtime, provider changes and distribution of actual Launcher require separate approval; PR #2 Draft/unmerged"
+    "Verify v0.12.5 code and cross-module browser tests on PR #2; physical MT90 native serial and LAN ACK field test still pending",
+    "Production Auth/RBAC/realtime and actual Launcher require separate approval; PR #2 unmerged"
   ],
-  "latest_checkpoint": "PP-20261212-052",
+  "latest_checkpoint": "PP-20261212-053",
   "ui_prototype": {
     "variants": 1,
     "reference": "HORILLA_PUBLIC_UI_PATTERNS_ONLY",
@@ -47,7 +47,7 @@
     "provider_usage": "ZERO_FIREBASE_CLOUDFLARE_OPSCORE_BUSINESS_API_CALLS_STATIC_CDN_NETWORK_ONLY",
     "authenticated_horilla_demo": "NOT_VERIFIED",
     "popup_field_test": "NOT_VERIFIED_SANDBOX_BLOCK",
-    "version": "0.12.4",
+    "version": "0.12.5",
     "login": "FIVE_MOCK_USERS_PASSWORD_1_CLIENT_ONLY",
     "fixtures": {
       "people": 36,
@@ -69,7 +69,7 @@
     "personnel_fields": "EMPLOYEE_CODE_NAME_PHONE_POSITION_SUPPLIER_DEPARTMENT_SITE_WAREHOUSE_START_DATE_NOTE_UPDATE_AUDIT_PLUS_DEMO_ASSIGNED_SHIFT_WORK_USER",
     "avatar": "BROWSER_LOCAL_FILE_TO_JPEG_192PX_NO_REAL_PHOTOS",
     "shift_scan": "THREE_HC_PRESETS_08_17_09_18_10_19_CA1_14_CA2_22_END_WARNINGS_VN_CALENDAR_SAME_DAY_USER_LINK",
-    "pda_inventory": "CCDC_TYPE_PDA_IS_CANONICAL_DEVICE;PDA_VIEW_SCAN_LOAN_RETURN_HISTORY_ONLY_NO_DEVICE_RESOURCE_TABLE",
+    "pda_inventory": "ONE_CCDC_DEVICE_SOURCE_SHARED_STATUS_BORROWED_RETURN_PENDING_READY_TRANSFER_REPAIR_UNAVAILABLE",
     "light_accent_colors": [
       "red",
       "orange",
@@ -87,7 +87,7 @@
     "verification_v08": "CODE_READY_CI_PASS_SOURCE_741503bd12a7528f68546880ffd8ee97204bd8a8_RUN_43586461064_NODE_BUILD_7_FILES_160367_BYTES_CHROMIUM_DOM_HOSTED_XLSX_OPENPYXL_PASS",
     "footer": "Phát triển hệ thống - tamnv2 | Pick Pack 1291",
     "footer_placement": "SIDEBAR_UNDER_WEB_VERSION_NOT_FIXED_VIEWPORT",
-    "version_label": "WEB_V0_8_10_SIDEBAR_BOTTOM_AND_LOGIN",
+    "version_label": "WEB_V0_12_5",
     "verification_v081": "CODE_READY_CI_PASS_PREVIEW_PASS_ACTIONS_43587655812_BUILD_7_FILES_161451_BYTES_LOCAL_CHROMIUM_HTTP_HOSTED_AND_REMOTE_CDN_BROWSER_PASS",
     "layout": "TABLE_ONLY_NO_CARD_TOGGLE",
     "labor_scan": "CURRENT_VN_DAY_ACTIVE_SHIFT_AT_SCAN_AND_SAVE;SINGLE_STAGED_EDITABLE_TIMES;GROUP_STAGED_LIST_ATOMIC_CONFIRM;COPY_START_END_FROM_FIRST_ROW_TO_NEXT",
@@ -145,8 +145,8 @@
     "asset_excel": "FIVE_COLUMN_TEMPLATE_APPEND_ONLY_VALIDATE_FULL_SERIAL_ONLY_IGNORE_SUFFIX_DUPLICATES_ATOMIC_CONFIRM",
     "shift_breakdown": "REMOVED_SCAN_DASHBOARD;TABLE_FILTERS_KEEP_SHIFT_POSITION_SUPPLIER",
     "picker_pda": "DERIVED_OPEN_LOAN_BY_STAFF_ID_FROM_CCDC_PDA_NO_DUPLICATED_STATE",
-    "ci": "PASS source_sha=5d62be2d52b99665d5e66ebd940e95f4d3af941c run=48940264548; JS+static+Chromium+hosted+Node4+Launcher cross-tab+public CDN HTTP/browser",
-    "code_status": "CODE_READY",
+    "ci": "PENDING_V0125",
+    "code_status": "CODED_VERIFICATION_PENDING",
     "release_status": "NOT_APPROVED_NO_PRODUCTION",
     "pda_serial_identity": "FULL_SERIAL_UNIQUE_CASE_INSENSITIVE_TRIM_ALL_CCDC;LAST_5_SUFFIX_MAY_DUPLICATE",
     "table_width": "AUTO_CONTENT_SIZED_CONSISTENT_PADDING_SCROLL_OVERFLOW",
@@ -168,10 +168,11 @@
       "artifact_url": "https://github.com/tamnv2/pickpack/actions/runs/48940264548/artifacts/16602081730",
       "scope": "LAN_PRIVATE_RAM_SYNTHETIC_TEST_MNV_ONLY_NO_HOME_NO_GUARD",
       "field": "NOT_TESTED"
-    }
+    },
+    "verification_v0124": "PASS 5d62be2d52b99665d5e66ebd940e95f4d3af941c run 48940264548"
   },
   "test_preview": {
-    "status": "VERIFIED_PASS_20261212_ACTIONS_48940264548_HTTP_CHROMIUM",
+    "status": "PREVIOUS_V0124_ONLY_V0125_PENDING",
     "hosting": "IMMUTABLE_THIRD_PARTY_STATIC_CDN",
     "url": "https://rawcdn.githack.com/tamnv2/pickpack/5d62be2d52b99665d5e66ebd940e95f4d3af941c/prototype/index.html",
     "verified_commit": "5d62be2d52b99665d5e66ebd940e95f4d3af941c",

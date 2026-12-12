@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const root=document.getElementById('root');
- const WEB_VERSION='0.12.4';
+ const WEB_VERSION='0.12.5';
 const PAGES={dashboard:{title:'Tổng quan'},people:{title:'Nhân sự'},shifts:{title:'Ra / vào ca'},labor:{title:'Công nhật'},minutes:{title:'Biên bản'},assets:{title:'Công cụ dụng cụ'},pda:{title:'Mượn / trả PDA'},categories:{title:'Danh mục nhân sự'},resources:{title:'Quản lý tài nguyên'},access:{title:'Quản lý quyền truy cập'}};
 const NAV_LABELS={dashboard:'Tổng quan vận hành',people:'Quản lý nhân sự',shifts:'Quét vào / ra ca',labor:'Quản lý công nhật',minutes:'Quản lý biên bản',assets:'Quản lý CCDC',pda:'Mượn / trả PDA',resources:'Quản lý tài nguyên',access:'Quản lý quyền truy cập'};
 const SIDEBAR=[['dashboard','grid'],['people','users'],['shifts','clock'],['pda','device'],['labor','calendar'],['minutes','file'],['assets','boxes'],['resources','list'],['access','shield']];
@@ -291,9 +291,9 @@ function dashboard(){
  const pendingLabor=datedRows('labor').filter(r=>!r.endTime||r.endTime==='—').length;
  const archivedMinutes=datedRows('minutes').length;
  const flaggedAssets=datedRows('assets').filter(r=>r.condition&&r.condition!=='Tốt'||!!r.activeTransfer).length;
- const borrowed=new Set(datedRows('pda').filter(r=>r.state==='Đang mượn').map(r=>r.name)).size;
+ const borrowed=pdaAssets().filter(a=>globalThis.PickPackPda.deviceState(store,a).key==='BORROWED').length;
  const todayScans=datedRows('shifts').filter(r=>r.checkin!=='—').length;
- return `<div class="page-content overview-page">${pageHead()}<div id="dashboard-search-results" aria-live="polite">${dashboardSearchResults()}</div><div class="metrics overview-metrics">${stat('Tổng nhân sự',store.people.length,'Hồ sơ đang quản lý','blue','users')}${stat('Đã phân ca',store.people.filter(r=>r.shift).length,'Nhân sự có thông tin ca','green','calendar')}${stat('Đang trong ca',inShift,'Lượt ra/vào chưa kết thúc','green','clock')}${stat('Lượt vào ca trong kỳ',todayScans,todayDate,'blue','clock')}${stat('Công nhật chưa chốt',pendingLabor,'Chưa xác nhận','orange','calendar')}${stat('Biên bản lưu trữ',archivedMinutes,'Hồ sơ trong kỳ','orange','file')}${stat('CCDC cần kiểm tra',flaggedAssets,'Theo tình trạng thiết bị','purple','boxes')}${stat('PDA đang mượn',`${borrowed} / ${pdaAssets().length}`,'Thiết bị hiện quản lý','purple','device')}</div><div class="overview-sections">${coveragePanel()}${panelAttention()}</div><div class="two-col lower">${workload()}${activity()}</div></div>`;
+ return `<div class="page-content overview-page">${pageHead()}<div id="dashboard-search-results" aria-live="polite">${dashboardSearchResults()}</div><div class="metrics overview-metrics">${stat('Tổng nhân sự',store.people.length,'Hồ sơ đang quản lý','blue','users')}${stat('Đã phân ca',store.people.filter(r=>r.shift).length,'Nhân sự có thông tin ca','green','calendar')}${stat('Đang trong ca',inShift,'Lượt ra/vào chưa kết thúc','green','clock')}${stat('Lượt vào ca trong kỳ',todayScans,todayDate,'blue','clock')}${stat('Công nhật chưa chốt',pendingLabor,'Chưa xác nhận','orange','calendar')}${stat('Biên bản lưu trữ',archivedMinutes,'Hồ sơ trong kỳ','orange','file')}${stat('CCDC cần kiểm tra',flaggedAssets,'Theo tình trạng thiết bị','purple','boxes')}${stat('PDA đang mượn',`${borrowed} / ${pdaAssets().length}`,'Hiện trạng thiết bị','purple','device')}</div><div class="overview-sections">${coveragePanel()}${panelAttention()}</div><div class="two-col lower">${workload()}${activity()}</div></div>`;
 }
 
 function activePdaLabel(person,day=''){
@@ -327,7 +327,9 @@ function shiftFilterControls(){
 }
 function assetDashboard(){
  const assets=store.assets.filter(a=>!(Number(a.qty)>1));
- const openPda=new Set(store.pda.filter(r=>r.state==='Đang mượn').map(r=>r.assetId||r.name));
+ const pdaStates=new Map(pdaAssets().map(a=>[a.id,globalThis.PickPackPda.deviceState(store,a).key]));
+ const openPda=new Set([...pdaStates].filter(([,v])=>v==='BORROWED').map(([id])=>id));
+ const waitingPda=new Set([...pdaStates].filter(([,v])=>v==='RETURN_PENDING').map(([id])=>id));
  const lending=a=>a.activeTransfer?.kind==='lend'||openPda.has(a.id);
  const repair=a=>a.activeTransfer?.kind==='repair';
  const count=fn=>assets.filter(fn).length;
@@ -350,7 +352,7 @@ function assetDashboard(){
   return `<section class="asset-dashboard-group"><h3>${escape(title)}</h3>${items.filter(([,amount])=>amount>0).sort((a,b)=>b[1]-a[1]).map(([name,amount])=>`<div class="shift-summary-line"><span title="${escape(name)}">${escape(name)}</span><div class="shift-summary-track"><i style="width:${Math.round(amount/Math.max(all,1)*100)}%"></i></div><b>${amount}</b></div>`).join('')||'<p class="shift-summary-empty">Chưa có dữ liệu</p>'}</section>`;
  };
  const conditions=[...new Set(assets.map(a=>a.condition||'Chưa xác định'))].map(condition=>[condition,count(a=>(a.condition||'Chưa xác định')===condition)]);
- const locations=[['Tại kho',count(a=>!a.activeTransfer&&!openPda.has(a.id))],['Picker đang mượn',count(a=>openPda.has(a.id))],['Bộ phận đang mượn',count(a=>a.activeTransfer?.kind==='lend')],['Đang sửa chữa',count(repair)]];
+ const locations=[['Tại kho',count(a=>!a.activeTransfer&&!openPda.has(a.id)&&!waitingPda.has(a.id))],['Picker đang mượn',count(a=>openPda.has(a.id))],['Chờ PDA xác nhận',count(a=>waitingPda.has(a.id))],['Bộ phận đang mượn',count(a=>a.activeTransfer?.kind==='lend')],['Đang sửa chữa',count(repair)]];
  return `<section class="asset-dashboard" aria-label="Dashboard theo dõi CCDC"><div class="asset-dashboard-head"><strong>Tổng quan CCDC</strong><small>Hiện trạng CCDC</small></div><div class="asset-kpi-grid">${kpis.map(([label,value,note,ic])=>`<div class="asset-kpi"><span class="asset-kpi-icon">${icon(ic,17)}</span><span class="asset-kpi-title">${label}</span><strong>${value}</strong><small>${note}</small></div>`).join('')}</div><div class="asset-type-board"><div class="asset-type-board-heading"><strong>CCDC theo từng loại</strong><small>${types.length} loại</small></div><div class="asset-type-grid">${tiles||'<p class="asset-type-empty">Chưa có loại CCDC.</p>'}</div></div><div class="asset-dashboard-breakdowns">${group('Tình trạng vật lý',conditions)}${group('Đang ở đâu / bàn giao',locations)}</div></section>`;
 }
 
@@ -497,6 +499,7 @@ function scanShift(code,operation,selectedShift,workUser,workDesk){if(denyOperat
   if(role==='Pack'&&workDesk&&store.shifts.some(x=>x.state==='Trong ca'&&periodDate(x.date)===day&&x.desk===workDesk))return outcome(false,`Bàn ${workDesk} đang được sử dụng.`);
   const assigned=role?workUser:'—',desk=role==='Pack'&&workDesk?workDesk:'—';
   store.shifts.unshift({id:`CA-${Date.now().toString(36).toUpperCase()}`,staff:p.id,name:p.name,date,shift:selectedShift,position:p.position||'—',supplier:p.supplier||'—',checkin:time,checkout:'—',user:assigned,userType:role||'—',desk,state:'Trong ca',checkinAt:now.toISOString(),checkoutAt:''});
+  globalThis.PickPackPda.linkShift(store,store.shifts[0]);
   persist();return outcome(true,`Đã vào ca · ${p.name} · ${selectedShift} · ${assigned} · ${date} ${time}`);
  }
  if(operation==='exit'){
@@ -603,21 +606,20 @@ function pdaDeviceLookupPreview(code){
  const matches=pdaMatches(code);
  if(matches.length<2)return pdaDevicePreview(matches[0]||null);
  return `<div class="pda-collision" role="group" aria-label="PDA trùng năm ký tự cuối"><strong>Tìm thấy ${matches.length} PDA trùng mã quét ${escape(String(code).trim())}</strong><p>Đối chiếu serial đầy đủ trên máy rồi chọn đúng thiết bị. Chỉ chọn không tự ghi nhận mượn/trả.</p><div class="pda-collision-list">${matches.map(a=>{
-  const open=store.pda.find(r=>r.state==='Đang mượn'&&(r.assetId===a.id||r.name===a.id));
-  const availability=open?'Đang mượn: '+open.holder:a.activeTransfer?assetCustody(a):assetUse(a)!=='Có sử dụng'||a.condition!=='Tốt'?'Không đủ điều kiện sử dụng':'Sẵn sàng';
+  const s=globalThis.PickPackPda.deviceState(store,a);
+  const availability=s.loan?s.label+': '+s.loan.holder:s.label;
   return `<button type="button" class="pda-collision-option" data-pda-choose="${escape(a.id)}" aria-label="Chọn PDA ${escape(a.serial)}"><strong>${escape(a.serial||a.id)}</strong><small>${escape(a.id)} · ${escape(availability)}</small></button>`;
  }).join('')}</div></div>`;
 }
 function pdaDevicePreview(asset){
  if(!asset)return '<div class="scan-empty">Nhập hoặc quét mã CCDC PDA / serial / 5 ký tự cuối.</div>';
- const active=store.pda.find(r=>r.name===asset.id&&r.state==='Đang mượn');
- const ready=assetUse(asset)==='Có sử dụng'&&asset.condition==='Tốt'&&!asset.activeTransfer;
- return `<div class="scan-device"><strong>${escape(asset.id)} · ${escape(asset.serial||'Chưa có serial')}</strong><span>${escape(asset.condition||'Chưa rõ')} · ${escape(assetCustody(asset))}</span><span>${active?`Đang mượn: ${escape(active.holder)}`:ready?'Sẵn sàng cho Picker':'Không được cấp phát'}</span></div>`;
+ const s=globalThis.PickPackPda.deviceState(store,asset);
+ return `<div class="scan-device"><strong>${escape(asset.id)} · ${escape(asset.serial||'Chưa có serial')}</strong><span>${escape(asset.condition||'Chưa rõ')}</span><span>${escape(s.label+(s.loan?' · '+s.loan.holder:s.pending?' · '+s.pending.holder:''))}</span></div>`;
 }
 function pdaCurrentPanel(){
- const p=globalThis.PickPackPda,assets=p.devices(store),rows=assets.map(a=>({a,loan:p.active(store,a.id),pending:p.pending(store,a.id)}));
- const ready=rows.filter(x=>!x.loan&&!x.pending&&p.allowed(x.a)).length,borrowed=rows.filter(x=>x.loan).length,waiting=rows.filter(x=>!x.loan&&x.pending).length;
- return '<section class="panel pda-current"><div class="pda-current-head"><strong>Hiện trạng PDA</strong>'+(canAccess('pda','create')?'<a class="btn ghost tiny" id="launcher-simulator-link" target="_blank" rel="noopener" href="app.html?view=pda&amp;launcher=1">Launcher kiểm thử</a>':'')+'</div><div class="pda-kpis">'+[['Tổng PDA',rows.length],['Sẵn sàng',ready],['Đang mượn',borrowed],['Chờ xác nhận',waiting],['Không khả dụng',rows.length-ready-borrowed-waiting]].map(([label,n])=>'<div><small>'+label+'</small><strong>'+n+'</strong></div>').join('')+'</div><div class="table-scroll"><table class="pda-current-table"><thead><tr><th>Serial / IMEI</th><th>Mã CCDC</th><th>Mã nhân viên</th><th>Họ và tên</th><th>Giờ mượn</th><th>Nguồn</th><th>Trạng thái</th></tr></thead><tbody>'+rows.map(({a,loan,pending})=>'<tr><td>'+escape(a.serial||'—')+'</td><td>'+escape(a.id)+'</td><td>'+escape(loan?.staff||'—')+'</td><td>'+escape(loan?.holder||'—')+'</td><td>'+escape(loan?.borrow||'—')+'</td><td>'+escape(loan?(loan.source||'Thủ công'):'—')+'</td><td>'+badge(loan?(loan.launcherOnline===false?'Đang mượn · Mất kết nối':'Đang mượn'):pending?'Chờ PDA xác nhận':p.allowed(a)?'Sẵn sàng':'Không khả dụng')+'</td></tr>').join('')+'</tbody></table></div></section>';
+ const p=globalThis.PickPackPda,assets=p.devices(store),rows=assets.map(a=>({a,...p.deviceState(store,a)}));
+ const ready=rows.filter(x=>x.key==='READY').length,borrowed=rows.filter(x=>x.key==='BORROWED').length,waiting=rows.filter(x=>x.key==='RETURN_PENDING').length;
+ return '<section class="panel pda-current"><div class="pda-current-head"><strong>Hiện trạng PDA</strong>'+(canAccess('pda','create')?'<a class="btn ghost tiny" id="launcher-simulator-link" target="_blank" rel="noopener" href="app.html?view=pda&amp;launcher=1">Launcher kiểm thử</a>':'')+'</div><div class="pda-kpis">'+[['Tổng PDA',rows.length],['Sẵn sàng',ready],['Đang mượn',borrowed],['Chờ xác nhận',waiting],['Không khả dụng',rows.length-ready-borrowed-waiting]].map(([label,n])=>'<div><small>'+label+'</small><strong>'+n+'</strong></div>').join('')+'</div><div class="table-scroll"><table class="pda-current-table"><thead><tr><th>Serial / IMEI</th><th>Mã CCDC</th><th>Mã nhân viên</th><th>Họ và tên</th><th>Giờ mượn</th><th>Giờ trả</th><th>Nguồn</th><th>Trạng thái</th></tr></thead><tbody>'+rows.map(({a,loan,pending,label,key})=>'<tr data-pda-state="'+key+'"><td>'+escape(a.serial||'—')+'</td><td>'+escape(a.id)+'</td><td>'+escape((loan||pending)?.staff||'—')+'</td><td>'+escape((loan||pending)?.holder||'—')+'</td><td>'+escape((loan||pending)?.borrow||'—')+'</td><td>'+escape(pending?.return||'—')+'</td><td>'+escape((loan||pending)?.source||(loan?'Thủ công':'—'))+'</td><td>'+badge(label)+'</td></tr>').join('')+'</tbody></table></div></section>';
 }
 function pdaScanPanel(){
  const result=state.pdaScan,person=result?.staff?store.people.find(p=>p.id===result.staff):null,mode=state.pdaMode;
@@ -651,8 +653,9 @@ async function scanPda(employeeCode,deviceCode){if(denyOperation('pda','create')
 function launcherPage(){
  const p=globalThis.PickPackPda,a=p.serial(store,state.launcherSerial),loan=a&&p.active(store,a.id),pending=a&&p.pending(store,a.id);
  const live=state.launcherCached&&(state.launcherOffline||loan?.id===state.launcherCached.id)?state.launcherCached:null;
+ const hasSession=!!state.launcherCached;
  const apps=[['Inventory','boxes',true],['WMS','device',true],['Chrome','grid',true],['YouTube','file',false],['Cài đặt','shield',false],['Thư viện','file',false]];
- return '<main class="launcher-shell"><section class="panel launcher-phone"><div class="pda-current-head"><strong>SUPRA PDA Launcher</strong><span>'+badge(state.launcherOffline?'Mất kết nối':'Online')+'</span></div><small>Newland NLS-MT90 · Web kiểm thử v'+WEB_VERSION+'</small><form id="launcher-demo-form"><label>Serial PDA (đầy đủ)<input id="launcher-serial" name="serial" maxlength="120" list="launcher-serials" value="'+escape(state.launcherSerial)+'" '+(live?'readonly':'')+' required></label><datalist id="launcher-serials">'+p.devices(store).filter(a=>a.serial).map(a=>'<option value="'+escape(a.serial)+'">'+escape(a.id)+'</option>').join('')+'</datalist><label>Mã nhân viên<input id="launcher-staff" name="staff" maxlength="30" value="'+escape(live?.staff||state.launcherStaff)+'" '+(live?'readonly':'')+' required></label><button type="submit" class="btn primary" '+(state.launcherOffline||live||state.launcherBusy?'disabled':'')+'>Đăng nhập / Gửi serial</button></form><div id="launcher-message" role="status">'+escape(state.launcherNotice||(live?'Đang mượn · '+live.holder:pending?'Chờ đồng bộ kết thúc phiên':'Chờ mã nhân viên'))+'</div><label class="launcher-network"><input id="launcher-offline" type="checkbox" '+(state.launcherOffline?'checked':'')+' '+(state.launcherBusy?'disabled':'')+'> Giả lập mất kết nối</label><div class="launcher-apps">'+apps.map(([name,ic,ok])=>'<div class="'+(live&&ok?'':'launcher-locked')+'" aria-label="'+escape(name+(live&&ok?' · Được phép':' · Đang khóa'))+'">'+icon(ic,30)+'<strong>'+name+'</strong><small>'+(live&&ok?'Được phép':'Đang khóa')+'</small></div>').join('')+'</div><a href="app.html?view=pda">Về Mượn / trả PDA</a></section></main>';
+ return '<main class="launcher-shell"><section class="panel launcher-phone"><div class="pda-current-head"><strong>SUPRA PDA Launcher</strong><span>'+badge(state.launcherOffline?'Mất kết nối':'Online')+'</span></div><small>Newland NLS-MT90 · Web kiểm thử v'+WEB_VERSION+'</small><form id="launcher-demo-form"><label>Serial PDA (đầy đủ)<input id="launcher-serial" name="serial" maxlength="120" list="launcher-serials" value="'+escape(state.launcherSerial)+'" '+(hasSession?'readonly':'')+' required></label><datalist id="launcher-serials">'+p.devices(store).filter(a=>a.serial).map(a=>'<option value="'+escape(a.serial)+'">'+escape(a.id)+'</option>').join('')+'</datalist><label>Mã nhân viên<input id="launcher-staff" name="staff" maxlength="30" value="'+escape(live?.staff||state.launcherStaff)+'" '+(hasSession?'readonly':'')+' required></label><button type="submit" class="btn primary" '+(state.launcherOffline||hasSession||state.launcherBusy?'disabled':'')+'>Đăng nhập / Gửi serial</button></form><div id="launcher-message" role="status">'+escape(state.launcherNotice||(live?'Đang mượn · '+live.holder:pending?'Chờ đồng bộ kết thúc phiên':'Chờ mã nhân viên'))+'</div><label class="launcher-network"><input id="launcher-offline" type="checkbox" '+(state.launcherOffline?'checked':'')+' '+(state.launcherBusy?'disabled':'')+'> Giả lập mất kết nối</label><div class="launcher-apps">'+apps.map(([name,ic,ok])=>'<div class="'+(live&&ok?'':'launcher-locked')+'" aria-label="'+escape(name+(live&&ok?' · Được phép':' · Đang khóa'))+'">'+icon(ic,30)+'<strong>'+name+'</strong><small>'+(live&&ok?'Được phép':'Đang khóa')+'</small></div>').join('')+'</div><a href="app.html?view=pda">Về Mượn / trả PDA</a></section></main>';
 }
 function launcherTab(){return new URLSearchParams(location.search).get('launcher')==='1'}
 function rememberLauncher(){try{sessionStorage.setItem('pickpack_launcher_demo',JSON.stringify({serial:state.launcherSerial,staff:state.launcherStaff,offline:state.launcherOffline,cached:state.launcherCached}))}catch{}}
@@ -661,6 +664,7 @@ async function launcherSync(){
  if(!launcherTab()||state.launcherOffline||!state.launcherSerial||!state.launcherCached||!canAccess('pda','create'))return;
  await pdaLock(()=>{freshPdaStore();const p=globalThis.PickPackPda,a=p.serial(store,state.launcherSerial);if(!a)return;
   const r=p.sync(store,{serial:a.serial,client:'mock:'+a.id,online:true,sessionId:state.launcherCached?.id});
+  if(!r.ok){state.launcherNotice=r.message;render();return}
   if(r.changed&&!savePdaTransaction())return;
   state.launcherCached=r.row||null;if(r.returned){state.launcherStaff='';state.launcherNotice='Đã trả PDA · Phiên Launcher đã kết thúc';}else if(!r.row){state.launcherStaff='';state.launcherNotice='Phiên không còn hoạt động.';}
   rememberLauncher();render();
@@ -680,18 +684,20 @@ async function launcherNetwork(offline){
  state.launcherOffline=offline;state.launcherNotice='';
  if(!offline){rememberLauncher();await launcherSync();render();return}
  await pdaLock(()=>{freshPdaStore();const p=globalThis.PickPackPda,a=p.serial(store,state.launcherSerial);
-  if(a&&state.launcherCached){const r=p.sync(store,{serial:a.serial,client:'mock:'+a.id,online:false,sessionId:state.launcherCached.id});if(r.changed)savePdaTransaction();state.launcherCached=r.row||null}
+  if(a&&state.launcherCached){const r=p.sync(store,{serial:a.serial,client:'mock:'+a.id,online:false,sessionId:state.launcherCached.id});if(r.ok&&(!r.changed||savePdaTransaction()))state.launcherCached=r.row||null;else if(!r.ok)state.launcherNotice=r.message}
   rememberLauncher();render();
  });
 }
 function isPdaAsset(asset){return String(asset?.type||'').trim().toUpperCase()==='PDA'&&!(Number(asset.qty)>1)}
-function pdaAssets(){return store.assets.filter(isPdaAsset)}
+function pdaAssets(){return globalThis.PickPackPda.devices(store)}
 function assetUse(asset){return asset?.state==='Không sử dụng'||asset?.state==='Ngừng sử dụng'?'Không sử dụng':'Có sử dụng'}
 function assetCustody(asset){
  const t=asset?.activeTransfer;
+ if(isPdaAsset(asset)){const s=globalThis.PickPackPda.deviceState(store,asset);if(s.loan)return s.label+' · '+s.loan.holder;if(s.pending)return s.label;}
  return !t?'Tại kho':t.kind==='lend'?'Bộ phận mượn: '+(t.target==='Khác'?'Khác · '+(t.note||'Chưa ghi rõ'):t.target):'Đang gửi sửa: '+t.target;
 }
-function assetLoanOpen(asset){return store.pda.some(r=>r.state==='Đang mượn'&&(r.assetId===asset.id||r.name===asset.id))}
+function assetLoanOpen(asset){return !!globalThis.PickPackPda.active(store,asset.id)}
+function assetPdaReserved(asset){return assetLoanOpen(asset)||!!globalThis.PickPackPda.pending(store,asset.id)}
 function appendAssetHistory(asset,action,detail='',extra={}){
  if(!Array.isArray(asset.history))asset.history=[];
  asset.history.unshift({at:new Date().toISOString(),action,detail,by:actualUser()?.fullName||'Người dùng',...extra});
@@ -714,9 +720,9 @@ function saveAssetForm(fd,editing){
  if(type.toUpperCase()==='PDA'&&serial.length<5){
   state.notice='Serial PDA cần ít nhất 5 ký tự để nhận diện khi quét';render();return;
  }
- if(current&&(assetLoanOpen(current)||current.activeTransfer)&&
+ if(current&&(assetPdaReserved(current)||current.activeTransfer)&&
    (type!==current.type||stateValue==='Không sử dụng'&&assetUse(current)==='Có sử dụng'||serial!==String(current.serial||'')||current.activeTransfer&&condition!==current.condition)){
-  state.notice='CCDC đang được mượn hoặc gửi đi; không thể đổi loại, serial hoặc ngừng sử dụng';render();return;
+  state.notice='CCDC đang mượn, bàn giao hoặc chờ PDA xác nhận; không thể đổi loại, serial hoặc ngừng sử dụng';render();return;
  }
  const id=current?.id||'CCDC-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
  const changes={type,serial,condition,state:stateValue,note,name:type,updatedBy:actualUser()?.fullName||'Người dùng',updatedAt:new Date().toLocaleString('vi-VN',{hour12:false})};
@@ -764,6 +770,7 @@ function saveAssetTransfer(form){
   if(kind==='repair'&&!note)return reject('Cần ghi rõ lý do sửa chữa trong Ghi chú');
   if(Number(asset.qty)>1)return reject('Hồ sơ số lượng cũ cần tách từng CCDC trước khi bàn giao');
   if(assetLoanOpen(asset))return reject('PDA đang được Picker mượn, cần trả trước khi bàn giao');
+  if(assetPdaReserved(asset))return reject('PDA đã trả nhưng chưa xác nhận kết thúc phiên Launcher.');
   if(kind==='lend'&&(assetUse(asset)==='Không sử dụng'||asset.condition!=='Tốt'))return reject('CCDC không đủ điều kiện để cho bộ phận mượn');
   const at=new Date().toISOString();
   asset.activeTransfer={kind,target,contact,at,note,condition:asset.condition};
@@ -1274,7 +1281,7 @@ function saveForm(form){if(denyOperation(state.view,state.modal==='edit'?'edit':
  state.modal='';state.editId='';state.search='';state.filter='all';render();
 }
 function deleteIds(ids){if(denyOperation(state.view,'delete'))return;const key=state.view;if(key==='shifts')return;const matches=store[key].filter(r=>ids.includes(r.id));if(!matches.length)return;
- if(key==='assets'&&matches.some(a=>a.activeTransfer||assetLoanOpen(a)||(a.history||[]).some(h=>h.kind||/mượn|gửi|sửa chữa|nhận lại/i.test(h.action||''))||store.pda.some(p=>p.assetId===a.id))){state.notice='CCDC đã liên kết PDA hoặc có lịch sử mượn/trả; không thể xóa';render();return}
+ if(key==='assets'&&matches.some(a=>a.activeTransfer||assetPdaReserved(a)||(a.history||[]).some(h=>h.kind||/mượn|gửi|sửa chữa|nhận lại/i.test(h.action||''))||store.pda.some(p=>p.assetId===a.id))){state.notice='CCDC đã liên kết PDA hoặc có lịch sử mượn/trả; không thể xóa';render();return}
  if(key==='pda'&&matches.some(p=>p.assetId)){state.notice='Lịch sử PDA liên kết CCDC không được xóa';render();return}confirmDialog('Xác nhận xóa',`Xóa ${matches.length} bản ghi khỏi ${PAGES[key].title}?`,()=>{store[key]=store[key].filter(r=>!ids.includes(r.id));if(key==='people')for(const id of ids)portraitTransaction(id,'readwrite',null).catch(()=>{state.notice='Không xóa được ảnh gốc cục bộ'});if(key==='minutes')void minuteWrite([],matches.flatMap(r=>r.imageIds||[])).catch(()=>{state.notice='Không xóa được ảnh biên bản cục bộ';refreshToasts()});persist();state.selected.clear();state.drawer='';safeHistory('replaceState',href());state.notice=`Đã xóa ${matches.length} bản ghi`})}
 function quickChange(id){if(denyOperation(state.view,'edit'))return;const key=state.view;const row=store[key]?.find(x=>x.id===id);if(!row)return;let c={};if(['shifts','labor','pda'].includes(key))return;else if(key==='pda'){const borrowed=row.state==='Đang mượn';if(!borrowed&&store.pda.some(x=>x.name===row.name&&x.state==='Đang mượn'&&x.id!==id)){state.notice='Thiết bị đang được mượn, vui lòng trả trước';render();return}const time=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',hour12:false});c={state:borrowed?'Đã trả':'Đang mượn',return:borrowed?time:'—',borrow:borrowed?row.borrow:time}}else if(key==='minutes')return;else if(key==='labor')c={state:'Đã xác nhận'};else if(key==='assets')returnupdateRecord(key,id,c);state.notice=`Đã thay đổi trạng thái ${row.id}`;render()}
 function xmlText(v){return String(v??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch]))}
@@ -1357,7 +1364,7 @@ function decodeBackupPortrait(item){
 }
 function validateOfflineBackup(snapshot){
  if(!snapshot||snapshot.format!==BACKUP_FORMAT||snapshot.schema!==BACKUP_SCHEMA)throw Error('File không phải bản sao lưu PickPack hợp lệ');
- if(!['0.9.7','0.9.8','0.9.9','0.10.0','0.11.0','0.11.1','0.11.2','0.12.0','0.12.2','0.12.3',WEB_VERSION].includes(snapshot.webVersion))throw Error('File dành cho Web v'+String(snapshot.webVersion||'?')+'. Hãy mở Web v'+WEB_VERSION+' để nhập');
+ if(!['0.9.7','0.9.8','0.9.9','0.10.0','0.11.0','0.11.1','0.11.2','0.12.0','0.12.2','0.12.3','0.12.4',WEB_VERSION].includes(snapshot.webVersion))throw Error('File dành cho Web v'+String(snapshot.webVersion||'?')+'. Hãy mở Web v'+WEB_VERSION+' để nhập');
  const data=snapshot.data||{},records=data.records,catalogData=data.catalogs,pictures=data.portraits,minutePictures=data.minuteImages;
  if(!records||!catalogData||!Array.isArray(pictures)||!Array.isArray(minutePictures))throw Error('File thiếu dữ liệu nghiệp vụ, danh mục hoặc ảnh');
  if(!Object.hasOwn(catalogData,'assetsCondition')&&snapshot.webVersion!==WEB_VERSION)catalogData.assetsCondition=[...RESOURCE_DEFAULTS.assetsCondition];
@@ -1674,7 +1681,7 @@ root.addEventListener('click',e=>{
   const warning=root.querySelector('#pda-scan-ambiguity');if(warning)warning.hidden=true;
   root.querySelector('#pda-scan-form button[type="submit"]')?.focus();return;
  }
- const assetLoan=e.target.closest('[data-asset-loan]');if(assetLoan){if(denyOperation('pda','view'))return;const asset=store.assets.find(a=>a.id===assetLoan.dataset.assetLoan);if(!isPdaAsset(asset))return;setView('pda');state.pdaMode=assetLoanOpen(asset)?'return':'borrow';state.pdaPrefill=asset.id;render();root.querySelector('#pda-staff-code')?.focus();return}
+ const assetLoan=e.target.closest('[data-asset-loan]');if(assetLoan){if(denyOperation('pda','view'))return;const asset=store.assets.find(a=>a.id===assetLoan.dataset.assetLoan);if(!isPdaAsset(asset))return;setView('pda');state.pdaMode=assetPdaReserved(asset)?'return':'borrow';state.pdaPrefill=asset.id;render();root.querySelector('#pda-staff-code')?.focus();return}
  const transfer=e.target.closest('[data-asset-transfer]');if(transfer){if(denyOperation('assets','edit'))return;const id=transfer.dataset.assetId||state.drawer,action=transfer.dataset.assetTransfer;const asset=store.assets.find(a=>a.id===id);if(!asset||!['lend','repair','receive'].includes(action))return;state.transferId=id;state.transferAction=action;state.drawer='';state.modal='transfer';render();return}
   const record=e.target.closest('[data-record]');if(record){state.drawer=record.dataset.record;safeHistory('replaceState',href(state.view,state.drawer));render();return}
  const edit=e.target.closest('[data-edit]');if(edit){if(denyOperation(state.view,'edit'))return;const record=edit.dataset.edit;state.drawer='';safeHistory('replaceState',href(state.view));state.editId=record;state.photoDraft=state.view==='people'?(store.people.find(p=>p.id===record)?.photo||''):'';state.photoOriginalFile=null;if(state.view==='minutes'){state.minuteDraftFiles=[];state.minuteRemoved=[]}state.modal='edit';render();return}
@@ -1785,8 +1792,8 @@ root.addEventListener('paste',async function(e){
 });
 root.addEventListener('change',async function(e){
  if(e.target.id==='launcher-offline'){await launcherNetwork(e.target.checked);return}
- if(e.target.id==='launcher-serial'){state.launcherSerial=e.target.value;state.launcherCached=null;state.launcherNotice='';rememberLauncher();return}
- if(e.target.id==='launcher-staff'){state.launcherStaff=e.target.value;rememberLauncher();return}
+ if(e.target.id==='launcher-serial'){if(state.launcherCached)return;state.launcherSerial=e.target.value;state.launcherNotice='';rememberLauncher();return}
+ if(e.target.id==='launcher-staff'){if(state.launcherCached)return;state.launcherStaff=e.target.value;rememberLauncher();return}
  if(e.target.id==='transfer-department'){
   const note=root.querySelector('#asset-transfer-note');if(note){note.required=e.target.value==='Khác';note.placeholder=note.required?'Bắt buộc: ghi rõ bộ phận/nơi nhận ngoài danh mục':'Tình trạng, thông tin chứng từ (nếu có)'}return;
  }

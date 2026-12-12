@@ -8,8 +8,23 @@ const pending=(db,id)=>db.pda.find(r=>(r.assetId||r.name)===id&&r.source==='Laun
 const devices=db=>db.assets.filter(a=>norm(a.type)==='PDA'&&!(Number(a.qty)>1));
 const serial=(db,value)=>{const m=devices(db).filter(a=>norm(a.serial)&&norm(a.serial)===norm(value));return m.length===1?m[0]:null};
 const allowed=a=>a&&a.state!=='Không sử dụng'&&a.state!=='Ngừng sử dụng'&&a.condition==='Tốt'&&!a.activeTransfer;
+function deviceState(db,a){
+ const loan=active(db,a.id),waiting=pending(db,a.id);
+ if(loan)return {key:'BORROWED',label:loan.launcherOnline===false?'Đang mượn · Mất kết nối':'Đang mượn',loan,pending:null};
+ if(waiting)return {key:'RETURN_PENDING',label:'Chờ PDA xác nhận',loan:null,pending:waiting};
+ if(a.activeTransfer)return {key:a.activeTransfer.kind==='repair'?'REPAIR':'TRANSFER',label:a.activeTransfer.kind==='repair'?'Đang sửa chữa':'Bộ phận đang mượn',loan:null,pending:null};
+ return {key:allowed(a)?'READY':'UNAVAILABLE',label:allowed(a)?'Sẵn sàng':'Không khả dụng',loan:null,pending:null};
+}
 const stamp=now=>({date:new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',year:'numeric'}).format(now),time:new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(now),iso:now.toISOString()});
 const day=v=>/^\d{2}\/\d{2}\/\d{4}/.test(String(v))?String(v).slice(0,10).split('/').reverse().join('-'):String(v||'').slice(0,10);
+function linkShift(db,shift){
+ if(!shift||shift.state!=='Trong ca')return 0;
+ let count=0;
+ for(const row of db.pda)if(row.state==='Đang mượn'&&row.staff===shift.staff&&!row.shiftId&&day(row.date)===day(shift.date)){
+  row.shiftId=shift.id;row.user=shift.user||'—';count++;
+ }
+ return count;
+}
 function history(a,action,person,at,actor,kind){if(!Array.isArray(a.history))a.history=[];a.history.unshift({at,action,detail:person.id+' · '+person.name,by:actor||'Launcher',kind,contact:person.name});a.history.length=Math.min(a.history.length,200)}
 function claim(db,input,now=new Date()){
  const a=input.source==='Launcher'?serial(db,input.serial):devices(db).find(x=>x.id===input.assetId);
@@ -36,7 +51,7 @@ function giveBack(db,input,now=new Date()){
  if(!a)return fail('Không tìm thấy PDA trong CCDC.');
  const row=active(db,a.id);
  if(!row)return fail(a.id+' chưa có lượt mượn đang mở.');
- if(input.sessionId&&input.sessionId!==row.id)return fail('Phiên mượn đã thay đổi. Quét lại PDA.');
+ if((row.source==='Launcher'&&!input.sessionId)||(input.sessionId&&input.sessionId!==row.id))return fail('Phiên mượn đã thay đổi. Quét lại PDA.');
  const staff=String(input.staff||'').trim(),person=staff?db.people.find(p=>p.id===staff):{id:'',name:input.actor||'Người vận hành'};
  if(!person)return fail('Không tìm thấy mã nhân viên.');
  const t=stamp(now);
@@ -46,10 +61,12 @@ function giveBack(db,input,now=new Date()){
 }
 function sync(db,{serial:code,client,online=true,sessionId},now=new Date()){
  const a=serial(db,code);if(!a)return fail('Serial chưa đăng ký trong CCDC.');
- const row=(active(db,a.id)||pending(db,a.id));
- if(!row||row.source!=='Launcher'||row.client!==client||!sessionId||sessionId!==row.id)return {ok:true,row:null,changed:false};
+ const row=sessionId&&db.pda.find(r=>r.id===sessionId&&(r.assetId||r.name)===a.id&&r.source==='Launcher'&&r.client===client);
+ if(!row)return {...fail('Không xác minh được phiên Launcher.'),changed:false};
+ if(row.state==='Đã trả'&&row.launcherAckAt)return {ok:true,row:null,changed:false,returned:true};
  if(row.state==='Đã trả'&&online){row.launcherAckAt=now.toISOString();row.launcherOnline=true;return {ok:true,row:null,changed:true,returned:true}}
+ if(row.state!=='Đang mượn'&&row.state!=='Đã trả')return {...fail('Trạng thái phiên không hợp lệ.'),changed:false};
  const changed=row.launcherOnline!==online;row.launcherOnline=online;return {ok:true,row,changed};
 }
-g.PickPackPda=Object.freeze({norm,active,pending,devices,serial,allowed,claim,giveBack,sync});
+g.PickPackPda=Object.freeze({norm,active,pending,devices,serial,allowed,deviceState,linkShift,claim,giveBack,sync});
 })(globalThis);

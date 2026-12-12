@@ -64,3 +64,27 @@ test('LAN HTTP contract: register identity, claim/retry, return/ack, invalid tok
   const snapshot=await (await fetch(base+'/api/snapshot',{headers:{Authorization:'Bearer '+token}})).json();assert.equal(snapshot.loans.length,2);assert.equal(snapshot.assets.length,1);
  }finally{await new Promise(r=>server.close(r))}
 });
+
+
+test('shared availability excludes pending return, stale ACK cannot alter next session, same-day shift linking',()=>{
+ const d=fixture();
+ assert.equal(p.deviceState(d,d.assets[0]).key,'READY');
+ assert.equal(p.deviceState(d,d.assets[2]).key,'UNAVAILABLE');
+ d.assets[1].activeTransfer={kind:'repair'};
+ assert.equal(p.deviceState(d,d.assets[1]).key,'REPAIR');
+ assert.ok(p.claim(d,request,now).ok);
+ assert.equal(p.deviceState(d,d.assets[0]).key,'BORROWED');
+ assert.equal(p.linkShift(d,{id:'OLD',staff:'101',date:'11/12/2026',state:'Trong ca',user:'old'}),0);
+ assert.equal(p.linkShift(d,{id:'CA1',staff:'101',date:'12/12/2026',state:'Trong ca',user:'pick-test'}),1);
+ assert.equal(d.pda[0].shiftId,'CA1');assert.equal(d.pda[0].user,'pick-test');
+ assert.equal(p.giveBack(d,{assetId:'P1'},now).ok,false);
+ assert.ok(p.giveBack(d,{assetId:'P1',sessionId:'S1'},now).ok);
+ assert.equal(p.deviceState(d,d.assets[0]).key,'RETURN_PENDING');
+ assert.equal(p.sync(d,{serial:request.serial,client:'wrong',sessionId:'S1'},now).ok,false);
+ assert.ok(p.sync(d,{serial:request.serial,client:request.client,sessionId:'S1'},now).returned);
+ assert.equal(p.deviceState(d,d.assets[0]).key,'READY');
+ assert.ok(p.claim(d,{...request,id:'S2',requestId:'R2'},now).ok);
+ const replay=p.sync(d,{serial:request.serial,client:request.client,sessionId:'S1'},now);
+ assert.ok(replay.returned);assert.equal(replay.changed,false);
+ assert.equal(p.active(d,'P1').id,'S2');
+});
