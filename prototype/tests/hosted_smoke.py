@@ -24,7 +24,7 @@ fixture=json.loads((webroot.parent/'tests/legacy_fixture.json').read_text(encodi
 for i,device in enumerate(fixture['records']['pdaDevices']):
  fixture['records']['assets'][-(i+1)]={'id':device['id'],'name':'PDA','type':'PDA','serial':device['serial'],'condition':'Tốt','state':'Có sử dụng','note':'Mẫu thử nghiệm','createdAt':'2026-11-16','history':[]}
 
-assert version=='0.12.3'
+assert version=='0.12.4'
 
 def approve_file(page):
     assert page.locator('#file-confirm-form').count()==1
@@ -98,6 +98,7 @@ try:
         assert blank.locator('.records-label b').inner_text()=='1'
         assert blank.evaluate("JSON.parse(localStorage.getItem('pickpack1291_office_records_v094')).people[0].id")=='98765432'
         blank.locator('a.nav-main[href*="view=pda"]').click()
+        blank.locator('[data-pda-mode="borrow"]').click()
         blank.locator('#pda-staff-code').fill('98765432')
         blank.locator('#pda-staff-code').press('Enter')
         blank.locator('#pda-device-code').fill(first_pda)
@@ -744,6 +745,7 @@ try:
         assert second.evaluate("JSON.parse(localStorage.getItem('pickpack1291_office_records_v094')).labor[0].endTime==='06:00:00'")
         second.locator('a.nav-main[href*="view=pda"]').click()
         assert second.locator('.table-panel').last.locator('[data-edit]').count()==0
+        second.locator('[data-pda-mode="borrow"]').click()
         second.locator('#pda-staff-code').fill('90000034')
         second.locator('#pda-staff-code').press('Enter')
         assert second.locator('#pda-device-code').evaluate("(el)=>document.activeElement===el")
@@ -766,7 +768,7 @@ try:
             second.locator('[data-action="backup-export"]').click()
             approve_file(second)
         backup=backed_up.value
-        assert backup.suggested_filename.startswith('pickpack-1291-v0.12.3-')
+        assert backup.suggested_filename.startswith('pickpack-1291-v0.12.4-')
         assert backup.suggested_filename.endswith('.json')
         backup_bytes=Path(backup.path()).read_bytes()
         snapshot=json.loads(backup_bytes)
@@ -920,7 +922,7 @@ try:
         page.wait_for_function("() => !!document.querySelector('.auth-required')",timeout=5000)
         assert not errors, errors
         assert not external, external
-        print('HOSTED_SMOKE_PASS: v0.12.3 empty startup, fixture regressions, import/export original portrait, confirmed reset/cancel, zero API')
+        print('HOSTED_SMOKE_PASS: v0.12.4 empty startup, fixture regressions, import/export original portrait, confirmed reset/cancel, zero API')
         browser.close()
 finally:
     server.shutdown()

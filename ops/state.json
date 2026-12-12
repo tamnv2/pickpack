@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "project_key": "pickpack-1291",
-  "as_of_vn": "2026-11-24",
-  "phase": "OFFICE_WEB_V0123_CODE_READY_CI_PASS_DRAFT_PR",
-  "application_code": "WEB_OFFICE_STATIC_V0123_20261124_CODE_READY_CI_PASS",
-  "technical_ci": "CI_PASS_ACTIONS_45287372445_SOURCE_1086a19b88febde1b65116efdcd9c4ef64aabe7f_JS_BUILD_CHROMIUM_HOSTED_CDN_HTTP_BROWSER",
+  "as_of_vn": "2026-12-12",
+  "phase": "OFFICE_WEB_V0124_LAUNCHER_LAB_CODE_IMPLEMENTED_CI_PENDING_DRAFT_PR",
+  "application_code": "WEB_V0124_LAUNCHER_SIMULATOR_LAN_MT90_PROBE_IMPLEMENTED",
+  "technical_ci": "PENDING_V0124_CI",
   "production_release": "NOT_AUTHORIZED_NOT_DEPLOYED",
   "field_acceptance": "NOT_TESTED",
-  "owner_business_acceptance": "V0123_20261124_OWNER_REVIEW_PENDING",
+  "owner_business_acceptance": "V0124_OWNER_REVIEW_PENDING",
   "authorized_default": "CODE_ONLY_STOP_AT_CODE_READY",
   "identity_contract": {
     "firebase_auth": "SHARED_WITH_INVENTORY",
@@ -28,11 +28,11 @@
     "realtime": true
   },
   "pending": [
-    "Owner review v0.12.3 batch time-copy toggles, active-current-shift-only labor, form alignment and standardized operational table columns using new immutable URL",
-    "Production Auth/RBAC/realtime and provider changes require separate explicit Owner approval; PR #2 Draft/unmerged",
-    "Third-party CDN snapshot passes HTTP+Chromium at CI time but offers no uptime guarantee"
+    "CI Web and independent Android debug APK",
+    "Owner test Web simulator; physical MT90 serial/permissions/LAN test",
+    "Production backend Auth/RBAC/realtime and provider setup not approved"
   ],
-  "latest_checkpoint": "PP-20261124-048",
+  "latest_checkpoint": "PP-20261212-052",
   "ui_prototype": {
     "variants": 1,
     "reference": "HORILLA_PUBLIC_UI_PATTERNS_ONLY",
@@ -48,7 +48,7 @@
     "provider_usage": "ZERO_FIREBASE_CLOUDFLARE_OPSCORE_BUSINESS_API_CALLS_STATIC_CDN_NETWORK_ONLY",
     "authenticated_horilla_demo": "NOT_VERIFIED",
     "popup_field_test": "NOT_VERIFIED_SANDBOX_BLOCK",
-    "version": "0.12.3",
+    "version": "0.12.4",
     "login": "FIVE_MOCK_USERS_PASSWORD_1_CLIENT_ONLY",
     "fixtures": {
       "people": 36,
@@ -147,7 +147,7 @@
     "shift_breakdown": "REMOVED_SCAN_DASHBOARD;TABLE_FILTERS_KEEP_SHIFT_POSITION_SUPPLIER",
     "picker_pda": "DERIVED_OPEN_LOAN_BY_STAFF_ID_FROM_CCDC_PDA_NO_DUPLICATED_STATE",
     "ci": "PASS source_sha=1086a19b88febde1b65116efdcd9c4ef64aabe7f run=45287372445; JS+static+Chromium+hosted+public-CDN-HTTP+Chromium",
-    "code_status": "CODE_READY",
+    "code_status": "CI_PENDING",
     "release_status": "NOT_APPROVED_NO_PRODUCTION",
     "pda_serial_identity": "FULL_SERIAL_UNIQUE_CASE_INSENSITIVE_TRIM_ALL_CCDC;LAST_5_SUFFIX_MAY_DUPLICATE",
     "table_width": "AUTO_CONTENT_SIZED_CONSISTENT_PADDING_SCROLL_OVERFLOW",
@@ -158,7 +158,8 @@
     "file_confirmations": "XLSX_JSON_PHOTO_AND_CLIPBOARD_UPLOAD_AND_DOWNLOAD_CONFIRM_BEFORE_TRANSFER_CANCEL_NO_ACTION_EXISTING_IMPORT_COMMIT_CONFIRM_RETAINED",
     "theme_accents": "SEVEN_ACCENTS_LIGHT_DARK_AUTO_ONE_PERSISTED_CHOICE",
     "ui_copy": "PRODUCT_BUSINESS_LANGUAGE_REMOVE_OWNER_AI_DEMO_INSTRUCTION",
-    "table_columns": "EXCEPT_PEOPLE_PRIORITIZE_DATE_SHIFT_EMPLOYEE_CODE_NAME_SUPPLIER_WHEN_FIELDS_EXIST;MINUTES_DATE_FIRST;ASSETS_CREATED_AT_FIRST"
+    "table_columns": "EXCEPT_PEOPLE_PRIORITIZE_DATE_SHIFT_EMPLOYEE_CODE_NAME_SUPPLIER_WHEN_FIELDS_EXIST;MINUTES_DATE_FIRST;ASSETS_CREATED_AT_FIRST",
+    "pda_launcher": "MOCK_SAME_ORIGIN_FULL_SERIAL_EMPLOYEE_CLAIM_RETURN_ACK_OFFLINE;LAN_RAM_TEST_PROBE_SEPARATE"
   },
   "test_preview": {
     "status": "VERIFIED_PASS_20261124_ACTIONS_45287372445_HTTP_CHROMIUM",

@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'prototype/**'
+      - 'launcher-probe/**'
       - '.github/workflows/office-check.yml'
 jobs:
   office-ui:
@@ -33,6 +34,10 @@ jobs:
         run: python tests/browser_smoke.py
       - name: Validate hosted browser navigation and cross-tab business flows
         run: python tests/hosted_smoke.py
+      - name: Verify simulated Launcher and LAN PDA contract
+        run: |
+          node --test tests/pda-session.test.mjs
+          python tests/launcher_smoke.py
       - name: Verify public static test preview (read-only CDN)
         continue-on-error: true
         env:
@@ -41,7 +46,7 @@ jobs:
           python - <<'PY'
           import os, urllib.request
           base = 'https://rawcdn.githack.com/tamnv2/pickpack/'+os.environ['PREVIEW_SHA']+'/prototype/'
-          for path, needle in [('index.html',b'assets/app.js'),('assets/app.js',b'WEB_VERSION'),('assets/styles.css',b'.site-footer')]:
+          for path, needle in [('index.html',b'assets/app.js'),('assets/app.js',b'WEB_VERSION'),('assets/pda-session.js',b'PickPackPda'),('assets/styles.css',b'.site-footer')]:
               with urllib.request.urlopen(urllib.request.Request(base+path,headers={'User-Agent':'PickPack-Preview-Check/1.0'}),timeout=25) as response:
                   body=response.read()
                   mime=response.headers.get('Content-Type','')
@@ -62,7 +67,7 @@ jobs:
               response=page.goto(base+'index.html',wait_until='domcontentloaded',timeout=30000)
               assert response and response.ok, ('HTTP',response.status if response else None)
               page.locator('form#login-form').wait_for(timeout=10000)
-              assert page.locator('.login-links .web-version').inner_text()=='Web v0.12.3'
+              assert page.locator('.login-links .web-version').inner_text()=='Web v0.12.4'
               page.locator('#demo-user').fill('superadmin')
               page.locator('#demo-password').fill('1')
               page.locator('#login-form button[type="submit"]').click()
@@ -78,3 +83,34 @@ jobs:
           name: office-ui-browser-debug
           path: prototype/preview-*.png
           if-no-files-found: ignore
+
+  mt90-probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Ensure Android SDK 35
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Build isolated debug APK
+        run: gradle -p launcher-probe :app:assembleDebug --no-daemon
+      - name: Verify APK signing
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose launcher-probe/app/build/outputs/apk/debug/app-debug.apk
+      - name: Save MT90 lab test bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: pickpack-mt90-lab-v0.1.0-test
+          if-no-files-found: error
+          path: |
+            launcher-probe/app/build/outputs/apk/debug/app-debug.apk
+            prototype/lan/**
+            prototype/assets/pda-session.js
