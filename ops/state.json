@@ -31,7 +31,7 @@
     "Owner review Web v0.12.5; physical MT90 native serial and LAN ACK field test remain pending",
     "Production authoritative Auth/RBAC, device enrollment and atomic realtime backend across machines; actual Launcher release requires separate approval; PR #2 Draft/unmerged"
   ],
-  "latest_checkpoint": "PP-20261213-054",
+  "latest_checkpoint": "PP-20261213-055",
   "ui_prototype": {
     "variants": 1,
     "reference": "HORILLA_PUBLIC_UI_PATTERNS_ONLY",
@@ -196,6 +196,19 @@
       "tamnv2/supra-pda-launcher"
     ],
     "runtime": "PRESERVE_EXISTING_INVENTORY;ISOLATE_OPS_AND_LAUNCHER_RELEASES",
-    "scope": "NO_CROSS_REPO_MUTATION_OR_DEPLOY_AUTHORIZED"
+    "scope": "NO_CROSS_REPO_MUTATION_OR_DEPLOY_AUTHORIZED",
+    "multi_site": {
+      "status": "OWNER_DIRECTION_DESIGN_PROPOSED",
+      "domain_root": "supra.cc.cd",
+      "inventory_host": "inventory.supra.cc.cd",
+      "example_site_hosts": [
+        "bigpack391.supra.cc.cd",
+        "bigpack1399.supra.cc.cd"
+      ],
+      "existing_site_1291": "UNCHANGED_PENDING_SITE_CODE_CONFIRMATION",
+      "authorization": "CANONICAL_UID_ROLE_PLUS_EXPLICIT_SITE_TEAM_PERMISSION_GRANTS_SERVER_ENFORCED",
+      "ops_runtime": "SHARED_OPERATIONS_WORKER_TENANT_PARTITIONED_OPSCORE_SEPARATE_FROM_INVENTORY",
+      "provider_changes": "NOT_AUTHORIZED"
+    }
   }
 }
